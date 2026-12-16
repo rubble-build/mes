@@ -1,0 +1,26 @@
+### GNU Mes --- Maxwell Equations of Software
+### Copyright © 2026 GNU Mes contributors
+###
+### This file is part of GNU Mes.
+###
+### GNU Mes is free software; you can redistribute it and/or modify it
+### under the terms of the GNU General Public License as published by
+### the Free Software Foundation; either version 3 of the License, or (at
+### your option) any later version.
+###
+### GNU Mes is distributed in the hope that it will be useful, but
+### WITHOUT ANY WARRANTY; without even the implied warranty of
+### MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+### GNU General Public License for more details.
+###
+### You should have received a copy of the GNU General Public License
+### along with GNU Mes.  If not, see <http://www.gnu.org/licenses/>.
+
+## Minimal AArch64 M1 definitions complementing lib/m2/aarch64/aarch64_defs.M1
+## for lib/linux/aarch64-mes-m2 (M2-Planet mes-m2 bootstrap).
+## Every 32-bit little-endian instruction below carries an `@asm:` annotation
+## checked against gcc/objdump by mes-work/scripts/verify_m1.py.
+
+DEFINE SET_X8_FROM_X0 e80300aa ; @asm: mov x8, x0
+DEFINE SUB_X0_48 00c000d1 ; @asm: sub x0, x0, #48
+DEFINE SUB_X0_56 00e000d1 ; @asm: sub x0, x0, #56
