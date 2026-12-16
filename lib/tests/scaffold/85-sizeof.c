@@ -41,7 +41,7 @@ struct bar
 #define ptr_size 4
 #define foo_size 20
 #define bar_size 12
-#elif __x86_64__ || __riscv_xlen == 64
+#elif __x86_64__ || __riscv_xlen == 64 || __aarch64__
 #define ptr_size 8
 #define foo_size 24
 #define bar_size 12
