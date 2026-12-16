@@ -134,7 +134,7 @@ DEFINE mov____%rdx,%rdi 4889d7
 DEFINE mov____%rsi,(%rdi) 488937
 DEFINE mov____%rsp,%rbp 4889e5
 DEFINE mov____%si,(%rdi) 668937
-DEFINE mov____%sil,(%rdi) 448837
+DEFINE mov____%sil,(%rdi) 408837
 DEFINE mov____(%rax),%eax 8b00
 DEFINE mov____(%rax),%esi 8b30
 DEFINE mov____(%rax),%rax 488b00
