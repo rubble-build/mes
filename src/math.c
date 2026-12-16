@@ -198,8 +198,16 @@ modulo (struct scm *a, struct scm *b)
       sign_p = 1;
       w = -v;
     }
-  while (n < 0)
-    n = n + w;
+  if (n < 0)
+    {
+      size_t neg = 0;
+      neg = neg - n;
+      neg = neg % w;
+      if (neg != 0)
+        n = w - neg;
+      else
+        n = 0;
+    }
   size_t u = n;
   if (u != 0)
     u = u % w;
