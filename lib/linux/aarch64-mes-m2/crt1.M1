@@ -1,0 +1,48 @@
+## Copyright (C) 2020 deesix <deesix@tuta.io>
+## Copyright © 2023 Janneke Nieuwenhuizen <janneke@gnu.org>
+## Copyright © 2026 GNU Mes contributors
+##
+## This file is part of GNU Mes.
+##
+## GNU Mes is free software; you can redistribute it and/or modify it
+## under the terms of the GNU General Public License as published by
+## the Free Software Foundation; either version 3 of the License, or (at
+## your option) any later version.
+##
+## GNU Mes is distributed in the hope that it will be useful, but
+## WITHOUT ANY WARRANTY; without even the implied warranty of
+## MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+## GNU General Public License for more details.
+##
+## You should have received a copy of the GNU General Public License
+## along with GNU Mes.  If not, see <http://www.gnu.org/licenses/>.
+
+:_start
+	INIT_SP
+	LDR_X0_[SP]                 ; argc
+	ADD_X1_SP_8                 ; argv
+	SET_BP_FROM_SP              ; M2-Planet BP (x17)
+	PUSH_X0                     ; arg1: argc (BP - 8)
+	PUSH_X1                     ; arg2: argv (BP - 16)
+	SET_X1_TO_2
+	ADD_X0_X1_X0
+	SET_X1_TO_8
+	MUL_X0_X1_X0
+	ADD_X0_BP_X0                ; envp = BP + (argc + 2) * 8
+	PUSH_X0                     ; arg3: envp (BP - 24)
+
+	; Init libc (__init_io takes argc, argv, envp)
+	LOAD_W16_AHEAD
+	SKIP_32_DATA
+	&FUNCTION___init_io
+	BLR_X16
+
+	; Call main(argc, argv, envp)
+	LOAD_W16_AHEAD
+	SKIP_32_DATA
+	&FUNCTION_main
+	BLR_X16
+
+	; Exit with main's return value in x0
+	SET_X8_TO_SYS_EXIT
+	SYSCALL
