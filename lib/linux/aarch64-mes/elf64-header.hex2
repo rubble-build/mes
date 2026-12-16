@@ -1,0 +1,194 @@
+### Copyright (C) 2016 Jeremiah Orians
+### Copyright (C) 2017,2019 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+### Copyright © 2021 W. J. van der Laan <laanwj@protonmail.com>
+### Copyright © 2026 GNU Mes contributors
+###
+### This file is part of GNU Mes.
+###
+### GNU Mes is free software; you can redistribute it and/or modify it
+### under the terms of the GNU General Public License as published by
+### the Free Software Foundation; either version 3 of the License, or (at
+### your option) any later version.
+###
+### GNU Mes is distributed in the hope that it will be useful, but
+### WITHOUT ANY WARRANTY; without even the implied warranty of
+### MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+### GNU General Public License for more details.
+###
+### You should have received a copy of the GNU General Public License
+### along with GNU Mes.  If not, see <http://www.gnu.org/licenses/>.
+
+### Commentary:
+
+# elf64-header.hex2: 64-bit AArch64 ELF header for MesCC, with an entry
+# trampoline at :_entry that initializes the software stack pointer x18
+# from hardware sp before jumping to _start.
+
+### Code:
+
+:ELF_base
+7F 45 4c 46                    # e_ident[EI_MAG0-3] ELF's magic number
+
+02                             # e_ident[EI_CLASS] Indicating 64 bit
+01                             # e_ident[EI_DATA] Indicating little endianness
+01                             # e_ident[EI_VERSION] Indicating original elf
+
+03                             # e_ident[EI_OSABI] Linux / GNU
+00                             # e_ident[EI_ABIVERSION]
+
+00 00 00 00 00 00 00           # e_ident[EI_PAD]
+
+# 0x10
+02 00                          # e_type: ET_EXEC
+b7 00                          # e_machine: EM_AARCH64 (183)
+01 00 00 00                    # e_version
+
+# 0x18
+&_entry 00 00 00 00            # e_entry: initialize x18 = sp then jump to _start
+%ELF_program_headers>ELF_base  # e_phoff
+  00 00 00 00
+%ELF_section_headers>ELF_base  # e_shoff
+  00 00 00 00
+
+00 00 00 00                    # e_flags
+
+40 00                          # e_ehsize (64)
+
+38 00                          # e_phentsize (56)
+01 00                          # e_phnum (1)
+
+40 00                          # e_shentsize (64)
+07 00                          # e_shnum (7)
+
+04 00                          # e_shstrndx (4: .shstrtab)
+
+# @0x40
+:ELF_program_headers
+:ELF_program_header__text
+01 00 00 00                    # p_type: PT_LOAD = 1
+07 00 00 00                    # p_flags: PF_X|PF_W|PF_R = 7
+00 00 00 00 00 00 00 00        # p_offset
+&ELF_base 00 00 00 00          # p_vaddr
+&ELF_base 00 00 00 00          # p_paddr
+%ELF_end>ELF_base 00 00 00 00  # p_filesz
+%ELF_end>ELF_base 00 00 00 00  # p_memsz
+01 00 00 00 00 00 00 00        # p_align
+
+:ELF_comment
+4d 45 53 00                    # MES
+
+:ELF_shstr
+00
+:ELF_shstr__text
+2e 74 65 78 74 00              # .text
+:ELF_shstr__data
+2e 64 61 74 61 00              # .data
+:ELF_shstr__comment
+2e 63 6f 6d 6d 65 6e 74 00     # .comment
+:ELF_shstr__shstr
+2e 73 68 73 74 72 74 61 62 00  # .shstrtab
+:ELF_shstr__sym
+2e 73 79 6d 74 61 62 00        # .symtab
+:ELF_shstr__str
+2e 73 74 72 74 61 62 00        # .strtab
+
+<
+:ELF_section_headers
+# 0: NULL
+00 00 00 00
+00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00
+00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# 1: .text
+:ELF_section_header_text
+%ELF_shstr__text>ELF_shstr
+01 00 00 00                    # SHT_PROGBITS
+06 00 00 00 00 00 00 00        # SHF_ALLOC | SHF_EXECINSTR
+&ELF_text 00 00 00 00
+%ELF_text>ELF_base 00 00 00 00
+%ELF_data>ELF_text 00 00 00 00
+00 00 00 00
+00 00 00 00
+04 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# 2: .data
+:ELF_section_header_data
+%ELF_shstr__data>ELF_shstr
+01 00 00 00                    # SHT_PROGBITS
+03 00 00 00 00 00 00 00        # SHF_WRITE | SHF_ALLOC
+&ELF_data 00 00 00 00
+%ELF_data>ELF_base 00 00 00 00
+%ELF_str>ELF_data 00 00 00 00
+00 00 00 00
+00 00 00 00
+01 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# 3: .comment
+:ELF_section_header_comment
+%ELF_shstr__comment>ELF_shstr
+01 00 00 00                    # SHT_PROGBITS
+00 00 00 00 00 00 00 00
+&ELF_comment 00 00 00 00
+%ELF_comment>ELF_base 00 00 00 00
+%ELF_shstr>ELF_comment 00 00 00 00
+00 00 00 00
+00 00 00 00
+01 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# 4: .shstrtab
+:ELF_section_header_shstr
+%ELF_shstr__shstr>ELF_shstr
+03 00 00 00                    # SHT_STRTAB
+00 00 00 00 00 00 00 00
+&ELF_shstr 00 00 00 00
+%ELF_shstr>ELF_base 00 00 00 00
+%ELF_section_headers>ELF_shstr 00 00 00 00
+00 00 00 00
+00 00 00 00
+01 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# 5: .symtab
+:ELF_section_header_sym
+%ELF_shstr__sym>ELF_shstr
+02 00 00 00                    # SHT_SYMTAB
+00 00 00 00 00 00 00 00
+&ELF_sym 00 00 00 00
+%ELF_sym>ELF_base 00 00 00 00
+%ELF_end>ELF_sym 00 00 00 00
+06 00 00 00                    # sh_link: .strtab
+03 00 00 00                    # sh_info
+08 00 00 00 00 00 00 00
+18 00 00 00 00 00 00 00
+
+# 6: .strtab
+:ELF_section_header_str
+%ELF_shstr__str>ELF_shstr
+03 00 00 00                    # SHT_STRTAB
+00 00 00 00 00 00 00 00
+&ELF_str 00 00 00 00
+%ELF_str>ELF_base 00 00 00 00
+%ELF_sym>ELF_str 00 00 00 00
+00 00 00 00
+00 00 00 00
+01 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+<
+:ELF_text
+:_entry
+f2 03 00 91                    # mov x18, sp
+50 00 00 18                    # ldr w16, #8
+02 00 00 14                    # b #8
+&_start                        # &_start (4-byte little-endian)
+00 02 1f d6                    # br x16
