@@ -1886,6 +1886,7 @@
               (label (string-append "_" (.function info) "_" here "_"))
               (break-label (string-append label "break"))
               (info (expr->register expr info))
+              (info (free-register info))
               (info (clone info #:break (cons break-label (.break info))))
               (count (length (filter clause? statements)))
               (default? (find (cut eq? <> 'default) (map clause? statements)))
@@ -2835,7 +2836,13 @@
            (reg-size (->size "*" info))
            (stack (and count (* count reg-size))))
       (if (and stack (getenv "MESC_DEBUG")) (format (current-error-port) "        stack: ~a\n" stack))
+      (when (or (pair? (.allocated info)) (not (zero? (.pushed info))))
+        (format (current-error-port) "warning: ~a: leaked registers: ~s pushed: ~a\n"
+                name (.allocated info) (.pushed info)))
       (clone info
+             #:allocated '()
+             #:pushed 0
+             #:registers (append (reverse (.allocated info)) (.registers info))
              #:function #f
              #:globals (append (.statics info) (.globals info))
              #:statics '()
